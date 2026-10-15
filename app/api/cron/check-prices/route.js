@@ -98,5 +98,4 @@ export async function POST() {
         return NextResponse.json({error: error.message},{status:500});
     }
 }
-//curl -X POST https://dealTracker.vercel.app/api/cron/check-prices\
-// -H "Authorization: Bearer your_cron_secret"
+//curl -X POST https://dealtrackerr.vercel.app//api/cron/check-prices -H "Authorization: Bearer f772d3ef9e2db309d921a90b5fa9b501ac9eb65f05d432edca080e9bea4e39ed"

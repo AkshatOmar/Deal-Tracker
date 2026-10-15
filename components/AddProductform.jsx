@@ -37,18 +37,18 @@ const AddProductform = ({user}) => {
     };
   return (
   <>
-  <form onSubmit = {handleSubmit} className = "w-full max-w-2xl mx-auto">
+  <form id="track-form" onSubmit = {handleSubmit} className = "w-full max-w-2xl mx-auto">
     <div className = "flex flex-col sm:flex-row gap-2">
         <Input type = "url"
         value = {url}
         onChange = {(e) => setUrl(e.target.value)}
-        placeholder = "Paste Product URL(Amazon,flipkart etc)"
+        placeholder = "Paste Product URL (Amazon, Flipkart, etc.)"
         className = "h-12 text-base"
         required
         disabled = {loading} 
         />
         <Button 
-          className = "bg-orange-500 hover:bg-orange-600 h-10 sm:h-12 px-8"
+          className = "bg-blue-600 hover:bg-blue-700 h-10 sm:h-12 px-8"
           type ="submit"
           disabled = {loading}
           size = {"lg"}
