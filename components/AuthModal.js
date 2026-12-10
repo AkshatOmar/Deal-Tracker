@@ -29,14 +29,15 @@ export function AuthModal({isOpen, onClose}) {
           <DialogHeader>
             <DialogTitle>Sign in to continue</DialogTitle>
             <DialogDescription>
-              Track product prices and get alerts on price drops
+              Sign in so we can save your tracked products and email you when
+              a daily check finds a price drop.
             </DialogDescription>
           </DialogHeader>
 
         <div className = "flex flex-col gap-4 py-4" >
             <Button
             onClick = {handleGoogleLogin}
-            varient = "outline" className = "w-full gap-2" size = "lg">
+            variant = "outline" className = "w-full gap-2" size = "lg">
                 <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path
                 fill="#4285F4"

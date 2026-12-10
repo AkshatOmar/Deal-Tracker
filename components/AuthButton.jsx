@@ -1,40 +1,42 @@
 "use client";
 
-import React, { useState } from "react";
-import {Button } from "./ui/button";
-import {LogIn, LogOut} from "lucide-react";
-import { AuthModal } from './AuthModal';
+import { useState } from "react";
+import { LogIn, LogOut } from "lucide-react";
+import { Button } from "./ui/button";
+import { AuthModal } from "./AuthModal";
 import { signOut } from "@/app/actions";
 
-const AuthButton = ({user}) => {
-    const [showAuthModal,setShowAuthModal] = useState(false);
-    if(user) {
-        return (
-            <form action={signOut}>
-                <Button variant = "ghost" size = "sm" type = "submit" className = "gap-2">
-                    <LogOut className = "w-4 h-4"/>
-                    Sign Out
-                </Button>
-            </form>
-        );
-    }
+export default function AuthButton({ user }) {
+  const [showAuthModal, setShowAuthModal] = useState(false);
+
+  if (user) {
+    return (
+      <div className="flex items-center gap-2">
+        {user.email && (
+          <span className="hidden max-w-48 truncate text-sm text-muted-foreground sm:block">
+            {user.email}
+          </span>
+        )}
+        <form action={signOut}>
+          <Button variant="ghost" size="sm" type="submit">
+            <LogOut />
+            Sign out
+          </Button>
+        </form>
+      </div>
+    );
+  }
+
   return (
     <>
-    <Button
-        onClick = {() => setShowAuthModal(true)}
-        variant = "default"
-        size = "sm"
-        className = "bg-blue-600 hover:bg-blue-700 gap-2"
-        >
-          <LogIn className = "w-4 h-4" />
-          Sign In
-    </Button>
-    <AuthModal
-    isOpen = {showAuthModal}
-    onClose = {() => setShowAuthModal(false)}
-    />
+      <Button size="sm" onClick={() => setShowAuthModal(true)}>
+        <LogIn />
+        Sign in
+      </Button>
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+      />
     </>
-  )
+  );
 }
-
-export default AuthButton

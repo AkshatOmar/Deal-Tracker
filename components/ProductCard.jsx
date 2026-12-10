@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { toast } from "sonner";
 import { deleteProduct } from "@/app/actions";
 import PriceChart from "./PriceChart";
 import {
@@ -12,52 +14,102 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  ExternalLink,
-  Trash2,
-  TrendingDown,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
+  Loader2,
+  Package,
+  Trash2,
 } from "lucide-react";
-import Link from "next/link";
+
+function formatPrice(price, currency) {
+  const value = Number(price);
+  if (!Number.isFinite(value)) return String(price ?? "");
+  try {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: currency || "INR",
+      maximumFractionDigits: value % 1 === 0 ? 0 : 2,
+    }).format(value);
+  } catch {
+    return `${currency || ""} ${value.toLocaleString("en-IN")}`.trim();
+  }
+}
+
+function storeName(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
+
+function formatDate(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
 
 export default function ProductCard({ product }) {
   const [showChart, setShowChart] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  const store = storeName(product.url);
+  const lastChecked = formatDate(product.updated_at || product.created_at);
+
   const handleDelete = async () => {
     if (!confirm("Remove this product from tracking?")) return;
 
     setDeleting(true);
-    await deleteProduct(product.id);
+    try {
+      const result = await deleteProduct(product.id);
+      if (result?.error) {
+        toast.error(result.error);
+        setDeleting(false);
+      } else {
+        toast.success("Product removed.");
+      }
+    } catch {
+      toast.error("Could not remove this product. Please try again.");
+      setDeleting(false);
+    }
   };
 
   return (
-    <Card className="hover:shadow-lg transition-shadow">
+    <Card className="border bg-white shadow-none ring-0">
       <CardHeader className="pb-3">
         <div className="flex gap-4">
-          {product.image_url && (
+          {product.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={product.image_url}
               alt={product.name}
-              className="w-20 h-20 object-cover rounded-md border"
+              className="h-20 w-20 shrink-0 rounded-md border object-cover"
             />
+          ) : (
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md border bg-muted">
+              <Package className="h-7 w-7 text-muted-foreground" />
+            </div>
           )}
 
-          <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-gray-900 line-clamp-2 mb-2">
-              {product.name}
-            </h3>
-
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-blue-600">
-                {product.currency} {product.current_price}
+          <div className="min-w-0 flex-1">
+            <h3 className="mb-1.5 line-clamp-2 font-medium">{product.name}</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-2xl font-bold text-primary">
+                {formatPrice(product.current_price, product.currency)}
               </span>
-              <Badge variant="secondary" className="gap-1">
-                <TrendingDown className="w-3 h-3" />
-                Tracking
-              </Badge>
+              {store && <Badge variant="secondary">{store}</Badge>}
             </div>
+            {lastChecked && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                Last checked {lastChecked}
+              </p>
+            )}
           </div>
         </div>
       </CardHeader>
@@ -68,25 +120,16 @@ export default function ProductCard({ product }) {
             variant="outline"
             size="sm"
             onClick={() => setShowChart(!showChart)}
-            className="gap-1"
+            aria-expanded={showChart}
           >
-            {showChart ? (
-              <>
-                <ChevronUp className="w-4 h-4" />
-                Hide Chart
-              </>
-            ) : (
-              <>
-                <ChevronDown className="w-4 h-4" />
-                Show Chart
-              </>
-            )}
+            {showChart ? <ChevronUp /> : <ChevronDown />}
+            {showChart ? "Hide price history" : "Price history"}
           </Button>
 
-          <Button variant="outline" size="sm" asChild className="gap-1">
+          <Button variant="outline" size="sm" asChild>
             <Link href={product.url} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="w-4 h-4" />
-              View Product
+              <ExternalLink />
+              View product
             </Link>
           </Button>
 
@@ -95,17 +138,17 @@ export default function ProductCard({ product }) {
             size="sm"
             onClick={handleDelete}
             disabled={deleting}
-            className="text-red-600 hover:text-red-700 hover:bg-red-50 gap-1"
+            className="text-destructive hover:bg-red-50 hover:text-destructive"
           >
-            <Trash2 className="w-4 h-4" />
-            Remove
+            {deleting ? <Loader2 className="animate-spin" /> : <Trash2 />}
+            {deleting ? "Removing…" : "Remove"}
           </Button>
         </div>
       </CardContent>
 
       {showChart && (
-        <CardFooter className="pt-0">
-          <PriceChart productId={product.id} />
+        <CardFooter className="bg-white pt-0">
+          <PriceChart productId={product.id} currency={product.currency} />
         </CardFooter>
       )}
     </Card>
