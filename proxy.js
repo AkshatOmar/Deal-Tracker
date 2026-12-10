@@ -1,4 +1,3 @@
-import { type } from 'next/server'
 import { updateSession } from '@/utils/supabase/middleware'
 
 export async function proxy(request  ) {
