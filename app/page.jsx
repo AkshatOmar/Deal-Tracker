@@ -1,18 +1,148 @@
+import {
+  ArrowRight,
+  Bell,
+  CalendarCheck,
+  ChartLine,
+  Headphones,
+  Lock,
+  Tag,
+  TrendingDown,
+} from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { getProducts } from "./actions";
-import AddProductForm from "@/components/AddProductform";
-import ProductCard from "@/components/ProductCard";
-import ScrollToFormButton from "@/components/ScrollToFormButton";
-import {
-  TrendingDown,
-  Shield,
-  Bell,
-  Zap,
-  Package,
-  BarChart2,
-} from "lucide-react";
+import AddProductForm from "@/components/AddProductForm";
 import AuthButton from "@/components/AuthButton";
-import Image from "next/image";
+import ProductCard from "@/components/ProductCard";
+
+const STEPS = [
+  {
+    title: "Paste the product link",
+    description:
+      "Copy a product URL from Amazon, Flipkart, Myntra, Nykaa or another store and paste it above.",
+  },
+  {
+    title: "We check the price daily",
+    description:
+      "DealTracker reads the price once a day and records every change in the product's history.",
+  },
+  {
+    title: "Get an email when it drops",
+    description:
+      "If a daily check finds a lower price, we email you the old price, the new price and the saving.",
+  },
+];
+
+const BENEFITS = [
+  {
+    icon: CalendarCheck,
+    title: "Daily price checks",
+    description: "No need to keep opening the product page yourself.",
+  },
+  {
+    icon: Bell,
+    title: "Email alert on a drop",
+    description: "The email shows the old price, new price and how much you save.",
+  },
+  {
+    icon: ChartLine,
+    title: "Price-history chart",
+    description: "See whether today's price is actually low, or just looks like a sale.",
+  },
+  {
+    icon: Lock,
+    title: "Your list stays private",
+    description: "Tracked products are tied to your Google sign-in and visible only to you.",
+  },
+];
+
+const FAQS = [
+  {
+    question: "Which sites work?",
+    answer:
+      "Amazon, Flipkart, Myntra, Nykaa and most other online stores. Paste the product page link — if we can read the price, we can track it.",
+  },
+  {
+    question: "How often is the price checked?",
+    answer:
+      "Once a day. When a daily check finds the price has dropped, you get an email with the old and new price.",
+  },
+  {
+    question: "Is it free?",
+    answer: "Yes. Tracking products and receiving price-drop emails is free, with no credit card required.",
+  },
+  {
+    question: "Why do I need to sign in?",
+    answer:
+      "So your tracked products are saved to your account and we know which email address to send price-drop alerts to.",
+  },
+];
+
+function Wordmark() {
+  return (
+    <span className="flex items-center gap-2">
+      <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+        <Tag className="h-4 w-4" />
+      </span>
+      <span className="font-heading text-xl font-semibold">DealTracker</span>
+    </span>
+  );
+}
+
+function ExampleCard() {
+  return (
+    <div className="rounded-xl border bg-white p-5">
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-md bg-muted">
+            <Headphones className="h-5 w-5 text-muted-foreground" />
+          </span>
+          <div>
+            <p className="font-medium">Wireless headphones</p>
+            <p className="text-sm text-muted-foreground">amazon.in</p>
+          </div>
+        </div>
+        <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
+          Example
+        </span>
+      </div>
+
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span className="text-3xl font-bold text-primary">₹3,749</span>
+        <span className="text-muted-foreground line-through">₹4,999</span>
+      </p>
+
+      <svg
+        viewBox="0 0 320 120"
+        className="mt-4 w-full"
+        role="img"
+        aria-label="Example price history falling from ₹4,999 to ₹3,749"
+      >
+        <line x1="8" y1="18" x2="312" y2="18" stroke="#e7e0d4" strokeDasharray="3 3" />
+        <line x1="8" y1="62" x2="312" y2="62" stroke="#e7e0d4" strokeDasharray="3 3" />
+        <line x1="8" y1="102" x2="312" y2="102" stroke="#e7e0d4" strokeDasharray="3 3" />
+        <polyline
+          points="12,24 72,30 132,44 192,58 252,84 308,96"
+          fill="none"
+          stroke="#166534"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        <circle cx="12" cy="24" r="3.5" fill="#166534" />
+        <circle cx="132" cy="44" r="3.5" fill="#166534" />
+        <circle cx="308" cy="96" r="4" fill="#d97706" />
+        <text x="12" y="116" fontSize="11" fill="#5f6b62">2 Dec</text>
+        <text x="140" y="116" fontSize="11" fill="#5f6b62">6 Dec</text>
+        <text x="276" y="116" fontSize="11" fill="#5f6b62">10 Dec</text>
+      </svg>
+
+      <p className="mt-4 flex items-center gap-2 rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-foreground">
+        <TrendingDown className="h-4 w-4 shrink-0" />
+        Price dropped by ₹1,250 — email alert sent
+      </p>
+    </div>
+  );
+}
 
 export default async function Home() {
   const supabase = await createClient();
@@ -22,278 +152,149 @@ export default async function Home() {
 
   const products = user ? await getProducts() : [];
 
-  const FEATURES = [
-    {
-      icon: Zap,
-      title: "Lightning Fast Scraping",
-      description:
-        "DealTracker extracts prices in seconds, handling JavaScript-heavy and dynamic e-commerce pages with ease.",
-      iconBg: "bg-blue-100",
-      iconColor: "text-blue-600",
-    },
-    {
-      icon: Shield,
-      title: "Always Reliable",
-      description:
-        "Works across all major e-commerce sites including Amazon and Flipkart, with built-in anti-bot protection.",
-      iconBg: "bg-emerald-100",
-      iconColor: "text-emerald-600",
-    },
-    {
-      icon: Bell,
-      title: "Smart Price Alerts",
-      description:
-        "Get notified instantly via email when prices drop below your target. Never miss a deal again.",
-      iconBg: "bg-violet-100",
-      iconColor: "text-violet-600",
-    },
-  ];
-
-  const STEPS = [
-    {
-      icon: Package,
-      title: "Paste a Product URL",
-      description:
-        "Copy any product link from Amazon, Flipkart, or any major e-commerce site.",
-    },
-    {
-      icon: BarChart2,
-      title: "We Track the Price",
-      description:
-        "Our engine monitors the price automatically every day and logs every change.",
-    },
-    {
-      icon: Bell,
-      title: "Get Alerted on Drops",
-      description:
-        "Receive an instant email notification the moment the price falls.",
-    },
-  ];
-
-  const STATS = [
-    { value: "50+", label: "Sites Supported" },
-    { value: "24/7", label: "Monitoring" },
-    { value: "Real-time", label: "Price Updates" },
-    { value: "Free", label: "To Use" },
-  ];
-
   return (
-    <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-        *, body { font-family: 'Inter', sans-serif; }
+    <main className="min-h-screen">
+      <header className="sticky top-0 z-50 border-b bg-background">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+          <Wordmark />
+          <AuthButton user={user} />
+        </div>
+      </header>
 
-        .hero-bg {
-          background:
-            radial-gradient(ellipse 80% 50% at 50% -5%, rgba(59,130,246,0.12) 0%, transparent 65%),
-            radial-gradient(ellipse 50% 40% at 85% 40%, rgba(16,185,129,0.08) 0%, transparent 55%),
-            #f8fafc;
-        }
+      {user ? (
+        <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <h1 className="font-heading text-3xl font-semibold sm:text-4xl">
+            Your tracked products
+          </h1>
+          <p className="mt-2 text-muted-foreground">
+            {products.length === 0
+              ? "Paste a product link to start tracking its price."
+              : `Checking ${products.length} ${products.length === 1 ? "product" : "products"} daily. We will email you when a price drops.`}
+          </p>
 
-        .feature-card {
-          transition: box-shadow 0.2s ease, transform 0.2s ease;
-        }
-        .feature-card:hover {
-          box-shadow: 0 8px 30px rgba(0,0,0,0.08);
-          transform: translateY(-3px);
-        }
-      `}</style>
-
-      <main className="min-h-screen hero-bg">
-
-        {/* ── Header ── */}
-        <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-100 shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex justify-between items-center">
-            <Image
-              src="/deal-tracker-logo.png"
-              alt="DealTracker Logo"
-              width={600}
-              height={200}
-              className="h-9 w-auto"
-              priority
-            />
-            <AuthButton user={user} />
+          <div className="mt-6 max-w-2xl">
+            <AddProductForm user={user} />
           </div>
-        </header>
 
-        {/* ── Hero ── */}
-        <section className="py-24 px-4">
-          <div className="max-w-4xl mx-auto text-center">
-
-            {/* Badge */}
-            <span className="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 text-blue-700 px-5 py-2 rounded-full text-sm font-semibold mb-8">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              Made with ❤️ by Akshat · Free to use
-            </span>
-
-            {/* Headline */}
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-gray-900 leading-tight tracking-tight mb-6">
-              Never Overpay{" "}
-              <span className="text-blue-600">Online</span>{" "}
-              <span className="block">Again.</span>
-            </h1>
-
-            <p className="text-lg sm:text-xl text-gray-500 mb-12 max-w-2xl mx-auto leading-relaxed">
-              Track prices on Amazon, Flipkart &amp; more. Get instant email alerts
-              the moment your product drops in price — completely free.
-            </p>
-
-            {/* CTA Form */}
-            <div className="w-full max-w-2xl mx-auto">
-              <AddProductForm user={user} />
-              <p className="text-sm text-gray-400 mt-3">
-                Works with Amazon, Flipkart, Myntra, Nykaa &amp; more ·{" "}
-                <span className="text-emerald-600 font-medium">No credit card required</span>
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Stats Bar ── */}
-        <section className="py-6 px-4 bg-gradient-to-r from-blue-600 to-blue-700">
-          <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
-            {STATS.map(({ value, label }) => (
-              <div key={label} className="text-center text-white">
-                <div className="text-2xl sm:text-3xl font-black mb-0.5">{value}</div>
-                <div className="text-blue-200 text-sm font-medium">{label}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Features & How It Works (guests / no products) ── */}
-        {products.length === 0 && (
-          <>
-            {/* Features */}
-            <section className="py-24 px-4">
-              <div className="max-w-6xl mx-auto">
-                <div className="text-center mb-14">
-                  <span className="inline-block bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-4 border border-blue-100">
-                    Why DealTracker?
-                  </span>
-                  <h2 className="text-3xl sm:text-4xl font-black text-gray-900 mb-3">
-                    Built to save you{" "}
-                    <span className="text-blue-600">real money</span>
-                  </h2>
-                  <p className="text-gray-500 max-w-xl mx-auto text-lg">
-                    Simple, powerful, and always watching prices so you don&apos;t have to.
-                  </p>
-                </div>
-
-                <div className="grid md:grid-cols-3 gap-6">
-                  {FEATURES.map(({ icon: Icon, title, description, iconBg, iconColor }) => (
-                    <div
-                      key={title}
-                      className="feature-card bg-white rounded-2xl border border-gray-100 p-8 shadow-sm"
-                    >
-                      <div className={`w-12 h-12 ${iconBg} rounded-xl flex items-center justify-center mb-5`}>
-                        <Icon className={`w-6 h-6 ${iconColor}`} />
-                      </div>
-                      <h3 className="text-lg font-bold text-gray-900 mb-2">{title}</h3>
-                      <p className="text-gray-500 leading-relaxed text-sm">{description}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* How It Works */}
-            <section className="py-24 px-4 bg-gray-50 border-y border-gray-100">
-              <div className="max-w-5xl mx-auto">
-                <div className="text-center mb-14">
-                  <span className="inline-block bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full mb-4 border border-emerald-100">
-                    How it works
-                  </span>
-                  <h2 className="text-3xl sm:text-4xl font-black text-gray-900">
-                    Start saving in{" "}
-                    <span className="text-blue-600">3 easy steps</span>
-                  </h2>
-                </div>
-
-                <div className="grid md:grid-cols-3 gap-10">
-                  {STEPS.map(({ icon: Icon, title, description }, i) => (
-                    <div key={title} className="relative flex flex-col items-center text-center">
-                      {/* Connector line */}
-                      {i < STEPS.length - 1 && (
-                        <div className="hidden md:block absolute top-10 left-[60%] w-full h-px bg-gray-200 pointer-events-none" />
-                      )}
-                      <div className="relative z-10 w-20 h-20 rounded-2xl bg-white border border-gray-200 shadow-sm flex items-center justify-center mb-5">
-                        <Icon className="w-8 h-8 text-blue-600" />
-                        <span className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
-                          {i + 1}
-                        </span>
-                      </div>
-                      <h3 className="text-lg font-bold text-gray-900 mb-2">{title}</h3>
-                      <p className="text-gray-500 text-sm leading-relaxed max-w-xs">{description}</p>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Functional CTA */}
-                <div className="mt-14 text-center">
-                  <ScrollToFormButton />
-                </div>
-              </div>
-            </section>
-          </>
-        )}
-
-        {/* ── Tracked Products Grid ── */}
-        {user && products.length > 0 && (
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-24 pt-10">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <h2 className="text-3xl font-black text-gray-900">Your Tracked Products</h2>
-                <p className="text-gray-500 mt-1">
-                  Monitoring {products.length}{" "}
-                  {products.length === 1 ? "product" : "products"} for you
-                </p>
-              </div>
-              <span className="hidden sm:flex items-center gap-2 bg-emerald-50 text-emerald-700 px-4 py-2 rounded-full text-sm font-semibold border border-emerald-100">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                Live Tracking
-              </span>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-2 items-start">
+          {products.length > 0 ? (
+            <div className="mt-10 grid items-start gap-5 md:grid-cols-2">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
-          </section>
-        )}
-
-        {/* ── Empty State ── */}
-        {user && products.length === 0 && (
-          <section className="max-w-2xl mx-auto px-4 pb-24 text-center">
-            <div className="bg-white rounded-2xl border-2 border-dashed border-gray-200 p-14">
-              <div className="w-16 h-16 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-5">
-                <TrendingDown className="w-8 h-8 text-blue-500" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-2">No products tracked yet</h3>
-              <p className="text-gray-500 mb-1">
-                Paste any product URL above to start tracking its price!
+          ) : (
+            <div className="mt-10 rounded-xl border-2 border-dashed bg-white px-6 py-14 text-center">
+              <TrendingDown className="mx-auto mb-4 h-8 w-8 text-primary" />
+              <h2 className="font-heading text-xl font-semibold">
+                No products tracked yet
+              </h2>
+              <p className="mx-auto mt-2 max-w-sm text-muted-foreground">
+                Paste any product link above. We will check its price every
+                day and email you when it drops.
               </p>
-              <p className="text-sm text-gray-400">Works with Amazon, Flipkart, and 50+ more sites.</p>
+            </div>
+          )}
+        </section>
+      ) : (
+        <>
+          <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20">
+            <div>
+              <h1 className="font-heading text-4xl leading-tight font-semibold sm:text-5xl">
+                Buy it when the price drops, not before.
+              </h1>
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
+                Paste a product link and DealTracker checks the price every
+                day. When it falls, you get an email — so you never pay more
+                than you had to.
+              </p>
+              <div className="mt-8">
+                <AddProductForm user={user} />
+              </div>
+              <p className="mt-3 text-sm text-muted-foreground">
+                Free · No credit card · Amazon, Flipkart, Myntra, Nykaa and more
+              </p>
+            </div>
+            <ExampleCard />
+          </section>
+
+          <section className="border-y bg-white">
+            <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+              <h2 className="font-heading text-3xl font-semibold">
+                How it works
+              </h2>
+              <ol className="mt-8 grid gap-8 md:grid-cols-3">
+                {STEPS.map((step, index) => (
+                  <li key={step.title}>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">
+                      {index + 1}
+                    </span>
+                    <h3 className="mt-4 font-semibold">{step.title}</h3>
+                    <p className="mt-1.5 leading-relaxed text-muted-foreground">
+                      {step.description}
+                    </p>
+                  </li>
+                ))}
+              </ol>
             </div>
           </section>
-        )}
 
-        {/* ── Footer ── */}
-        <footer className="border-t border-gray-100 bg-white py-8 px-4">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-400">
-            <Image
-              src="/deal-tracker-logo.png"
-              alt="DealTracker"
-              width={120}
-              height={40}
-              className="h-7 w-auto opacity-60"
-            />
-            <p>Made with ❤️ by Akshat · Save smarter, shop better.</p>
-          </div>
-        </footer>
+          <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+            <h2 className="font-heading text-3xl font-semibold">
+              What you get
+            </h2>
+            <div className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+              {BENEFITS.map(({ icon: Icon, title, description }) => (
+                <div key={title} className="flex gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-foreground">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h3 className="font-semibold">{title}</h3>
+                    <p className="mt-1 leading-relaxed text-muted-foreground">
+                      {description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
 
-      </main>
-    </>
+          <section className="border-t bg-white">
+            <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+              <h2 className="font-heading text-3xl font-semibold">
+                Common questions
+              </h2>
+              <div className="mt-6 divide-y">
+                {FAQS.map((faq) => (
+                  <details key={faq.question} className="group py-4">
+                    <summary className="cursor-pointer list-none font-medium marker:hidden">
+                      {faq.question}
+                    </summary>
+                    <p className="mt-2 leading-relaxed text-muted-foreground">
+                      {faq.answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
+
+              <a
+                href="#track-form"
+                className="mt-8 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground hover:bg-primary/90"
+              >
+                Track a product
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </div>
+          </section>
+        </>
+      )}
+
+      <footer className="border-t">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-4 py-7 text-sm text-muted-foreground sm:flex-row sm:items-center sm:px-6">
+          <Wordmark />
+          <p>Made by Akshat · Prices checked daily, email on every drop.</p>
+        </div>
+      </footer>
+    </main>
   );
 }
